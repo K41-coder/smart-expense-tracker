@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Transactions · Spendwise{% endblock %}
+{% block heading %}All transactions{% endblock %}
+{% block content %}
+<section class="welcome-row"><p>Search, review, and manage your money activity.</p></section>
+<section class="panel recent-panel">
+  <form class="filters" method="get"><input name="q" value="{{ q }}" placeholder="Search descriptions or categories..."><select name="kind"><option value="">All types</option><option value="income" {% if kind=='income' %}selected{% endif %}>Income</option><option value="expense" {% if kind=='expense' %}selected{% endif %}>Expenses</option></select><button class="secondary-btn">Filter</button><a class="clear-link" href="{{ url_for('transactions') }}">Clear</a></form>
+  {% if rows %}<div class="table-wrap"><table><thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th class="align-right">AMOUNT</th><th></th></tr></thead><tbody>
+  {% for item in rows %}<tr><td><div class="transaction-name"><span class="category-dot">{{ item.title[:1]|upper }}</span><div><strong>{{ item.title }}</strong><small>{{ item.note or item.kind|title }}</small></div></div></td><td><span class="category-tag">{{ item.category }}</span></td><td>{{ item.transaction_date }}</td><td class="align-right amount {{ item.kind }}">{{ '+' if item.kind == 'income' else '−' }}{{ item.amount|money }}</td><td class="align-right"><form method="post" action="{{ url_for('delete_transaction', transaction_id=item.id) }}" onsubmit="return confirm('Delete this transaction?')"><button class="delete-btn" title="Delete transaction" aria-label="Delete transaction">×</button></form></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><strong>No matching transactions</strong><p>Try another search or add a transaction from the overview.</p></div>{% endif %}
+</section>
+{% endblock %}
